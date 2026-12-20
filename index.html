@@ -601,6 +601,8 @@ button,input{font-family:var(--f)}
 #pplPop .pp-e{padding:2px 2px 8px;font:600 11px/1.5 var(--f);color:#8A7A69}
 @media (max-width:600px){#pplPop{width:58vw;min-width:200px;max-width:260px}}
 body.pplOpen #today{visibility:hidden!important}
+/* 톡·문자 알림이 떠 있는 동안(약 5초)만 할 일 카드를 잠깐 숨겨요 */
+body:has(#noti.on) #today{visibility:hidden!important}
 </style>
 <style id="mobileFinal">
 /* ===== 모바일 최종 다듬기: 아이보리 라운드 · 은은한 그림자 ===== */
@@ -2796,13 +2798,13 @@ const KD = () => new Date(Date.now() + 9 * 3600e3);
 const APPS = { team: ['팀 단톡', '#FEE500', '#3A1D1D', '톡'], boss: ['사내 메신저', '#3D6FC6', '#FFFFFF', '메'], sms: ['문자', '#34C759', '#FFFFFF', '✉'], stock: ['증권앱', '#E8413A', '#FFFFFF', '▲'], wx: ['날씨', '#5AA9E6', '#FFFFFF', '☂'] };
 const rq = () => { let b = 0, n = -1; for (let q = 0; q < 10; q++) if (LQ[q] && LQ[q].open && LQ[q].n > n) { n = LQ[q].n; b = q; } return b; };
 const EVS = [
-  { id: 'late', a: 500, b: 560, if: () => !isDone('office'), app: 'boss', from: '팀장님', msg: '9시 정각에 주간회의예요. 늦지 말아요!', t: '지각 위기! 회사까지 뛰기', timer: 100, reach: () => OFFICE, ok: '세이프! 사원증 삑. 회의 시작 30초 전', fail: '1분 지각… 팀장님 눈빛이 따가워요' },
-  { id: 'coffee', a: 430, b: 600, app: 'team', from: '최사원', msg: '오늘 회사 앞 카페 줄 미쳤어요 ㅋㅋ 그래도 아아는 못 참죠', t: '출근길 아아 테이크아웃', done: ['coffee'], ok: '아아 수혈 완료. 이제 일할 수 있어요' },
+  { id: 'late', a: 500, b: 535, if: () => !isDone('office'), app: 'boss', from: '팀장님', msg: '9시 정각에 주간회의예요. 늦지 말아요!', t: '지각 위기! 회사까지 뛰기', timer: 100, reach: () => OFFICE, ok: '세이프! 사원증 삑. 회의 시작 30초 전', fail: '1분 지각… 팀장님 눈빛이 따가워요' },
+  { id: 'coffee', a: 430, b: 540, app: 'team', from: '최사원', msg: '오늘 회사 앞 카페 줄 미쳤어요 ㅋㅋ 그래도 아아는 못 참죠', t: '출근길 아아 테이크아웃', done: ['coffee'], ok: '아아 수혈 완료. 이제 일할 수 있어요' },
   { id: 'bankdoc', a: 600, b: 710, app: 'sms', from: 'OO은행', msg: '[OO은행] 요청하신 서류가 준비되었습니다. 영업점 방문 바랍니다.', t: '점심 전에 은행 들르기', done: ['bank'], ok: '서류 받았어요. 오전 반차 안 써도 돼서 다행' },
   { id: 'vote', a: 715, b: 765, if: () => !isDone('meal') && daySeed() % 2 === 0, app: 'team', from: '박선배', msg: '오늘 점심 뭐 먹을까요? 투표 올렸어요 🗳', t: '점심 메뉴 투표', vote: true },
   { id: 'card', a: 715, b: 765, if: () => !isDone('meal') && daySeed() % 2 === 1, app: 'boss', from: '팀장님', msg: '오늘 점심은 법카로 쏩니다. 웨이팅 제일 긴 집 가도 돼요 ㅎㅎ', t: '법카 점심! 웨이팅 맛집 가기', team: true, eatQ: () => rq(), ok: '팀장님 잘 먹었습니다! 법카 점심은 왜 더 맛있을까요' },
   { id: 'back', a: 790, b: 808, if: () => isDone('meal'), app: 'boss', from: '팀장님', msg: '1시 반 미팅 자료 확인 부탁해요~', t: '점심시간 끝! 회사 복귀', timer: 90, reach: () => OFFICE, ok: '자리 착석 완료. 아무도 눈치 못 챘어요', fail: '조금 늦었지만… 다들 바빠서 모르는 눈치' },
-  { id: 'stock', a: 870, b: 925, app: 'stock', from: '내 종목', msg: '여의도전자 -2.8% 하락 중. 장 마감까지 30분!', t: '황소상 뿔 만지러 가기', done: ['bull'], ok: '뿔 만지고 왔더니 마감 직전 반등! 기분 탓이겠죠' },
+  { id: 'stock', a: 895, b: 925, if: () => { const w = KD().getUTCDay(); return w >= 1 && w <= 5; }, app: 'stock', from: '내 종목', get msg() { return `여의도전자 -2.8% 하락 중. 장 마감까지 ${Math.max(5, 930 - Math.floor(nowMin()))}분!`; }, t: '황소상 뿔 만지러 가기', done: ['bull'], ok: '뿔 만지고 왔더니 마감 직전 반등! 기분 탓이겠죠' },
   { id: 'sleepy', a: 840, b: 960, app: 'boss', from: '팀장님', msg: '3시 회의 전에 다들 커피 한 잔씩 해요', t: '오후 커피 수혈', done: ['coffee'], ok: '졸음 퇴치 성공' },
   { id: 'parcel', a: 960, b: 1065, app: 'sms', from: '우체국', msg: '[우체국] 등기우편 도착. 오늘 6시 전까지 방문 수령 가능', t: '퇴근 전에 우체국 가기', done: ['post'], ok: '등기 수령 완료' },
   { id: 'kalto', a: 1080, b: 1140, app: 'team', from: '최사원', msg: '대박 오늘 칼퇴 ㅠㅠ 한강버스 타 보실래요?', t: '칼퇴 기념 한강버스', done: ['boat'], ok: '퇴근길 한강 바람. 이 맛에 여의도 다니죠' },
