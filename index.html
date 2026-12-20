@@ -3119,7 +3119,7 @@ function fmTick(dt) { if (!FM.on) return; FM.t -= dt; if (FM.t <= 0) { FM.t = 0.
 
 const tNowTick = () => { const el = $('tNow'); if (el) el.textContent = `${hhmm(nowMin())} · ${curPh().n}`; }; tNowTick(); setInterval(tNowTick, 15000);
 // ---- 동료 초대하기: 휴대폰은 공유 시트, PC는 링크 복사 ----
-const SHARE_URL = 'https://claude.ai/artifact/CxarC3NqP3v2VrUbM69uZJ';
+const SHARE_URL = 'https://yeouido-life.vercel.app/';
 $('bShare').onclick = async () => { const text = '여의도로 출근합니다 🍚 지금 여의도에서 같이 점심 먹어요! 링크로 들어오면 같은 여의도에서 만나요.';
   try { if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { await navigator.share({ title: '여의도로 출근합니다', text, url: SHARE_URL }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(SHARE_URL); toast('초대 링크를 복사했어요. 동료에게 보내 주세요', 2); return; } catch (e) {}
