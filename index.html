@@ -345,7 +345,7 @@ body{color:var(--ink)}
 <div class="clock sf"><span class="ico" id="cIco"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.4 5.4l1.6 1.6M17 17l1.6 1.6M5.4 18.6 7 17M17 7l1.6-1.6"/></svg><svg class="rain" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 010-8 5 5 0 019.6 1.4A3.3 3.3 0 0117 15z"/><path d="M9 18l-1 2M13 18l-1 2M17 18l-1 2"/></svg></span><div class="ct"><span id="cDay"></span><b id="cTime">12:00</b><div class="cm"><span id="cWx"></span><span class="sep" hidden></span><span hidden>완료 <b id="cSt">0</b></span></div></div></div>
 <div class="goal sf" id="today"><small id="dayT">지금 할 일</small><div id="misL"></div></div>
 </div>
-<div class="topR"><span class="onl sf" id="onl" title="지금 여의도에 있는 사람">👤 <b id="onlN">1</b></span><button class="hb sf kbOnly" id="tKeys"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>조작법</span></button><button class="hb sf" id="tMap"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>지도</span></button><i class="dot" id="menuDot" hidden></i><button class="hb sf" id="tSnd" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>설정</span><span id="sndT2" hidden>소리</span></button></div>
+<div class="topR"><span class="onl sf" id="onl" title="지금 여의도에 있는 사람" role="button" tabindex="0" aria-haspopup="dialog" aria-expanded="false">👤 <b id="onlN">1</b></span><button class="hb sf kbOnly" id="tKeys"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg><span>조작법</span></button><button class="hb sf" id="tMap"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg><span>지도</span></button><i class="dot" id="menuDot" hidden></i><button class="hb sf" id="tSnd" aria-label="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>설정</span><span id="sndT2" hidden>소리</span></button></div>
 </div>
 <div id="labels"></div>
 <div id="vig"></div>
@@ -583,6 +583,25 @@ button,input{font-family:var(--f)}
 
 
 <style id="fatalCss">#fatal{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#FAF6ED;padding:20px}#fatal>div{max-width:320px;text-align:center;font-family:var(--f,sans-serif);color:#40372E}#fatal b{display:block;font:800 17px var(--f,sans-serif);margin-bottom:6px}#fatal p{margin:0 0 14px;font:500 13px/1.5 var(--f,sans-serif);color:#8A7A69}#fatal button{border:0;border-radius:12px;background:#FF7050;color:#fff;font:800 14px var(--f,sans-serif);padding:11px 22px;cursor:pointer}#fatal>div{display:flex;flex-direction:column;align-items:center}#fatal .fm{margin:-4px 0 12px;font-size:12.5px;color:#6E5F51}#fatal .fm:empty{display:none}#fatal .fx,#fatal .fc{width:220px;margin-bottom:8px}#fatal .fc{background:#fff;color:#40372E;border:1px solid rgba(214,196,170,.7)}#fatal .fr{background:none;color:#8A7A69;font-weight:700;padding:8px 22px}button,a,.seg,.nk{touch-action:manipulation}</style>
+<style id="pplCss">
+.topR .onl{cursor:pointer}.topR .onl.open{box-shadow:0 0 0 2px #FF7050 inset,var(--sh)!important}
+#pplPop{position:fixed;z-index:46;width:260px;max-height:min(340px,calc(var(--vvh,100vh) - 160px));display:none;flex-direction:column;background:var(--iv,rgba(255,251,243,.96));border:var(--ivb,1px solid rgba(214,196,170,.45));border-radius:16px;box-shadow:var(--sh,0 6px 18px rgba(74,52,38,.12));font-family:var(--f);color:var(--ink,#40372E);overflow:hidden}
+#pplPop.on{display:flex}
+#pplPop .pp-h{display:flex;align-items:center;gap:6px;padding:10px 8px 6px 12px;font:800 13px var(--f);flex:none}
+#pplPop .pp-h i{width:7px;height:7px;border-radius:50%;background:#3DBE6B;box-shadow:0 0 0 3px rgba(61,190,107,.16)}
+#pplPop .pp-h button{margin-left:auto;width:26px;height:26px;border:0;border-radius:8px;background:none;color:#8A7A69;display:grid;place-items:center;cursor:pointer;padding:0}
+#pplPop .pp-h button svg{width:14px;height:14px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+#pplPop .pp-l{overflow-y:auto;overscroll-behavior:contain;padding:0 10px 6px;-webkit-overflow-scrolling:touch}
+#pplPop .pp-r{padding:7px 2px;border-top:1px solid rgba(214,196,170,.35)}
+#pplPop .pp-r:first-child{border-top:0}
+#pplPop .pp-n{display:flex;align-items:center;gap:5px;font:800 13px/1.35 var(--f)}
+#pplPop .pp-n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pplPop .pp-b{flex:none;font:800 10px/1 var(--f);padding:3px 6px;border-radius:999px;background:#FFE3DA;color:#E85A3C}
+#pplPop .pp-s{margin-top:1px;font:600 11px/1.35 var(--f);color:#8A7A69;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pplPop .pp-e{padding:2px 2px 8px;font:600 11px/1.5 var(--f);color:#8A7A69}
+@media (max-width:600px){#pplPop{width:58vw;min-width:200px;max-width:260px}}
+body.pplOpen #today{visibility:hidden!important}
+</style>
 <style id="mobileFinal">
 /* ===== 모바일 최종 다듬기: 아이보리 라운드 · 은은한 그림자 ===== */
 :root{--iv:rgba(255,251,243,.93);--ivb:1px solid rgba(214,196,170,.45);--sh:0 6px 18px rgba(74,52,38,.12),0 1px 2px rgba(74,52,38,.06)}
@@ -1288,7 +1307,7 @@ let camYaw = 0.31, camPitch = 0.8, camDist = innerWidth / innerHeight < 0.8 ? 54
 const pos = new THREE.Vector3(OFFICE.x, 0, OFFICE.z); let face = 0;
 const keys = {};
 const show = (id, on) => $(id).classList.toggle('on', on);
-let toastT = 0; function toastPos() { const t = $('toast'); let top = 22; if (innerWidth <= 700) { const l = document.querySelector('.lft'), n = $('noti'); top = 74; if (l && l.offsetParent) top = Math.max(top, l.getBoundingClientRect().bottom + 8); const ic = $('inCard'); if (ic && ic.classList.contains('on')) top = Math.max(top, ic.getBoundingClientRect().bottom + 8); } if ($('noti').classList.contains('on')) top = Math.max(top, $('noti').getBoundingClientRect().bottom + 8); t.style.setProperty('top', top + 'px', 'important'); }
+let toastT = 0; function toastPos() { const t = $('toast'); let top = 22; if (innerWidth <= 700) { const l = document.querySelector('.lft'), n = $('noti'); top = 74; if (l && l.offsetParent) top = Math.max(top, l.getBoundingClientRect().bottom + 8); const ic = $('inCard'); if (ic && ic.classList.contains('on')) top = Math.max(top, ic.getBoundingClientRect().bottom + 8); } if ($('noti').classList.contains('on')) top = Math.max(top, $('noti').getBoundingClientRect().bottom + 8); const pp = document.getElementById('pplPop'); if (pp && pp.classList.contains('on')) top = Math.max(top, pp.getBoundingClientRect().bottom + 8); t.style.setProperty('top', top + 'px', 'important'); }
 const toast = (s, d = 1.6) => { $('toast').textContent = s; toastPos(); show('toast', true); toastT = d; };
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -1455,7 +1474,7 @@ function tagTick(sc, camera) {
 // ---- 글자·말풍선이 서로, 그리고 화면 UI와 겹치지 않게 (PC·모바일 공통) ----
 const SHOWN = [], TAGPRI = { bub: 0, mk: 1, ord: 1, nm: 2, tag: 3, place: 4, shop: 5 };
 let UIZ = [], uizT = 0;
-const UISEL = ['#hud .clock', '#today', '#onl', '#tMap', '#tSnd', '#tKeys', '#chatBar', '#chatLog.on', '#act', '#toast.on', '#noti.on', '#order.on', '#emotes', '#ride', '#online', '.tbar', '#ptyRow'];
+const UISEL = ['#hud .clock', '#today', '#onl', '#tMap', '#tSnd', '#tKeys', '#chatBar', '#chatLog.on', '#act', '#toast.on', '#noti.on', '#order.on', '#emotes', '#ride', '#online', '.tbar', '#ptyRow', '#pplPop.on'];
 function uiZones() { const Z = []; UISEL.forEach(q => document.querySelectorAll(q).forEach(e => { if (!e.offsetParent && getComputedStyle(e).position !== 'fixed') return; const r = e.getBoundingClientRect(); if (r.width > 4 && r.height > 4 && r.width < innerWidth * 0.98) Z.push(r); })); return Z; }
 function declutter(L) { const now = performance.now(); if (now - uizT > 300) { if ($('toast').classList.contains('on')) toastPos(); UIZ = uiZones(); uizT = now; }
   L.sort((a, b) => (TAGPRI[a.k] ?? 4) - (TAGPRI[b.k] ?? 4) || a.z - b.z); const kept = [];
@@ -3457,6 +3476,24 @@ $('fmap').addEventListener('pointerdown', e => { if (e.target === $('fmap')) clo
 function fmTick(dt) { if (!FM.on) return; FM.t -= dt; if (FM.t <= 0) { FM.t = 0.5; drawFMap(); } }
 
 const tNowTick = () => { const el = $('tNow'); if (el) el.textContent = `${hhmm(nowMin())} · ${curPh().n}`; }; tNowTick(); setInterval(tNowTick, 15000);
+// ---- 상단 접속자 버튼: 지금 접속한 사람 목록 (닉네임 · 근무 지역만) ----
+(() => { const pop = document.createElement('div'); pop.id = 'pplPop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', '접속 중인 사람'); document.body.appendChild(pop); let tm = 0;
+  const area = co => `${String(co || '').trim() || '여의도'} 직장인`;
+  const row = (n, co, me) => `<div class="pp-r"><div class="pp-n"><span>${esc(n)}</span>${me ? '<b class="pp-b">나</b>' : ''}</div><div class="pp-s">${esc(area(co))}</div></div>`;
+  function render() { if (!pop.classList.contains('on')) return; const others = NET.room ? [...NET.others.values()] : [], total = others.length + 1;
+    const list = others.map(o => ({ o, d: Math.hypot((+o.p.p[0] || 0) - pos.x, (+o.p.p[1] || 0) - pos.z) })).sort((a, b) => a.d - b.d);
+    const sc = pop.querySelector('.pp-l'), top = sc ? sc.scrollTop : 0;
+    pop.innerHTML = `<div class="pp-h"><i></i>접속 중 ${total}명<button type="button" aria-label="닫기" id="pplX"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="pp-l">${row(myNick || '나', LIFE && LIFE.co ? LIFE.co.n : '', true)}${list.map(({ o }) => row(o.p.n || '직장인', o.p.c || '', false)).join('')}${list.length ? '' : `<div class="pp-e">${NET.room ? '지금은 나 혼자 있어요.' : '혼자 플레이 중이에요.'}</div>`}</div>`;
+    pop.querySelector('.pp-l').scrollTop = top; $('pplX').onclick = e => { e.stopPropagation(); close(); }; place(); }
+  function place() { const r = $('onl').getBoundingClientRect(), box = ($('onl').closest('.topR') || $('onl')).getBoundingClientRect(), w = pop.offsetWidth || 240; pop.style.top = Math.round(r.bottom + 8) + 'px'; pop.style.right = Math.round(Math.max(10, Math.min(innerWidth - box.right, innerWidth - 10 - w))) + 'px'; if ($('toast').classList.contains('on')) toastPos(); }
+  function open() { pop.classList.add('on'); document.body.classList.add('pplOpen'); $('onl').classList.add('open'); $('onl').setAttribute('aria-expanded', 'true'); render(); clearInterval(tm); tm = setInterval(render, 2000); }
+  function close() { pop.classList.remove('on'); document.body.classList.remove('pplOpen'); $('onl').classList.remove('open'); $('onl').setAttribute('aria-expanded', 'false'); clearInterval(tm); }
+  $('onl').addEventListener('click', e => { e.stopPropagation(); pop.classList.contains('on') ? close() : open(); });
+  $('onl').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('onl').click(); } });
+  document.addEventListener('pointerdown', e => { if (pop.classList.contains('on') && !pop.contains(e.target) && !$('onl').contains(e.target)) close(); }, true);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && pop.classList.contains('on')) close(); });
+  addEventListener('resize', () => { if (pop.classList.contains('on')) place(); });
+  window.__pplRender = render; })();
 // ---- 동료 초대하기: 휴대폰은 공유 시트, PC는 링크 복사 ----
 const SHARE_URL = 'https://yeouido-life.vercel.app/';
 $('bShare').onclick = async () => { const text = '여의도로 출근합니다 🍚 지금 여의도에서 같이 점심 먹어요! 링크로 들어오면 같은 여의도에서 만나요.';
