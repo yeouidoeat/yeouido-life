@@ -2129,17 +2129,32 @@ function onPeers(ch) {
 }
 // ---- 실시간 연결: Claude 아티팩트에서는 기본 room, 그 밖(Vercel 등)에서는 Supabase Realtime ----
 const SB_URL = 'https://xzwgeslgcvjukyxlzvdo.supabase.co', SB_KEY = 'sb_publishable_7z9iEQVO1_YBDHSm4XPmjA_GQdKEe9k', SB_CHANNEL = 'yeouido-life-v1'; // ← Supabase Project URL / anon public key
+// Supabase 실시간: 접속 여부(Presence)는 드물게, 위치·채팅 같은 자주 바뀌는 상태는 Broadcast로 보내요.
+// (Presence는 접속자 한 명당 30초에 5번까지만 바꿀 수 있어서, 넘기면 서버가 채널을 끊어요)
 function sbRoom() { return new Promise((resolve, reject) => { if (!SB_URL || !SB_KEY) return reject(new Error('no supabase config'));
-  const go = () => { try { const sb = window.supabase.createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 8 } } }); let me = ''; try { me = sessionStorage.getItem('yd_peer') || ''; } catch (e) {} if (!me) { me = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); try { sessionStorage.setItem('yd_peer', me); } catch (e) {} }
-      const ch = sb.channel(SB_CHANNEL, { config: { presence: { key: me } } }); let cb = null, onEnd = null, known = new Set(), last = null, tmr = 0, lastSent = 0, ready = false; const gone = new Map();
-      const emit = () => { if (!cb) return; const st = ch.presenceState(), peers = [], now = new Set(); Object.keys(st).forEach(k => { const arr = st[k]; const pres = arr && arr[arr.length - 1]; if (!pres) return; now.add(k); peers.push({ peer: k, kind: 'viewer', sameTab: k === me, presence: pres.d || {} }); }); // 잠깐 빠졌다 돌아오는 경우(휴대폰 재연결 중 상태 재수신 등) 바로 지우지 않고 8초 기다려요
-        const tNow = Date.now(); now.forEach(k => gone.delete(k)); known.forEach(k => { if (!now.has(k) && !gone.has(k)) gone.set(k, tNow); }); const left = [...gone].filter(([k, t]) => tNow - t >= 8000).map(([k]) => { gone.delete(k); return { peer: k }; }); known = new Set([...now, ...gone.keys()]); cb({ peers, left }); };
+  const go = () => { try { const sb = window.supabase.createClient(SB_URL, SB_KEY, { realtime: { params: { eventsPerSecond: 10 } } }); let me = ''; try { me = sessionStorage.getItem('yd_peer') || ''; } catch (e) {} if (!me) { me = 'p' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); try { sessionStorage.setItem('yd_peer', me); } catch (e) {} }
+      const ch = sb.channel(SB_CHANNEL, { config: { presence: { key: me }, broadcast: { self: false } } }); let cb = null, onEnd = null, known = new Set(), last = null, ready = false; const gone = new Map(), bc = new Map();
+      const statOf = p => ({ n: p.n, c: p.c, o: p.o, p: p.p, f: p.f, s: p.s, m: p.m, se: p.se });
+      const merged = k => { const arr = ch.presenceState()[k], pres = arr && arr[arr.length - 1]; return Object.assign({}, pres && pres.d || {}, bc.get(k) || {}); };
+      const emit = () => { if (!cb) return; const st = ch.presenceState(), peers = [], now = new Set(); Object.keys(st).forEach(k => { const arr = st[k]; if (!arr || !arr.length) return; now.add(k); peers.push({ peer: k, kind: 'viewer', sameTab: k === me, presence: merged(k) }); });
+        // 잠깐 빠졌다 돌아오는 경우(휴대폰 재연결 중 상태 재수신 등) 바로 지우지 않고 8초 기다려요
+        const tNow = Date.now(); now.forEach(k => gone.delete(k)); known.forEach(k => { if (!now.has(k) && !gone.has(k)) gone.set(k, tNow); }); const left = [...gone].filter(([k, t]) => tNow - t >= 8000).map(([k]) => { gone.delete(k); bc.delete(k); return { peer: k }; }); known = new Set([...now, ...gone.keys()]); cb({ peers, left }); };
       ch.on('presence', { event: 'sync' }, emit);
-      const send = () => { tmr = 0; if (!last || !ready) return; lastSent = Date.now(); ch.track({ d: last }).catch(() => {}); };
-      const room = { presence: p => { last = p; if (tmr) return Promise.resolve(); const wait = Math.max(0, 180 - (Date.now() - lastSent)); tmr = setTimeout(send, wait); return Promise.resolve(); }, onPeers: (f, end) => { cb = f; onEnd = end; emit(); } };
-      let first = true; ch.subscribe((s, err) => { window.__rt = { status: s, at: Date.now(), err: err && String(err.message || err) }; if (s === 'SUBSCRIBED') { ready = true; if (last) send(); if (first) { first = false; resolve(room); } } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') { ready = false; console.warn('[realtime]', s, err || ''); if (first && s !== 'CLOSED') { first = false; reject(new Error(s)); } } });
-      // 끊겼다 다시 붙거나 탭이 다시 보이면 내 상태를 다시 알리고, 20초마다 한 번씩 살아 있다고 알려요
-      setInterval(() => { if (ready && last && Date.now() - lastSent > 20000) send(); }, 5000); const resume = () => { try { const rt = sb.realtime; if (rt && rt.isConnected && !rt.isConnected()) rt.connect(); if (ch.state === 'closed' || ch.state === 'errored') ch.subscribe(); } catch (e) {} if (ready && last) send(); setTimeout(emit, 1500); };
+      ch.on('presence', { event: 'join' }, ({ key }) => { if (key !== me) setTimeout(() => sendBc(true), 400); });
+      ch.on('broadcast', { event: 'st' }, ({ payload }) => { const k = payload && payload.k; if (!k || k === me || !payload.d || typeof payload.d !== 'object') return; bc.set(k, payload.d); if (cb && ch.presenceState()[k]) cb({ peers: [{ peer: k, kind: 'viewer', sameTab: false, presence: merged(k) }], left: [] }); });
+      // Presence: 이름·근무지·외형이 바뀔 때만, 최소 8초 간격
+      let trackedKey = '', lastTrack = 0, trackTmr = 0;
+      const track = force => { if (!ready || !last) return; const key = JSON.stringify([last.n, last.c, last.o]); if (!force && key === trackedKey) return; const wait = Math.max(0, 8000 - (Date.now() - lastTrack)); if (wait > 0) { if (!trackTmr) trackTmr = setTimeout(() => { trackTmr = 0; track(true); }, wait); return; } trackedKey = key; lastTrack = Date.now(); ch.track({ d: statOf(last) }).catch(() => {}); };
+      // Broadcast: 채팅·이모지·자리 같은 변화는 바로, 위치는 1초에 한 번, 가만히 있으면 8초마다 한 번
+      let lastBc = 0, lastBcKey = '', lastPosKey = '', bcTmr = 0;
+      const sendBc = force => { if (!ready || !last) return; const ev = JSON.stringify([last.s, last.m, last.se, last.sit, last.pa, last.go, last.mn, last.ty, last.ch && last.ch.t, last.e && last.e.t, last.e && last.e.k]), pk = JSON.stringify([last.p, last.f]), t = Date.now();
+        const evCh = ev !== lastBcKey, posCh = pk !== lastPosKey; let due = force || (evCh && t - lastBc >= 250) || (posCh && t - lastBc >= 1000) || t - lastBc >= 8000;
+        if (!due) { if ((evCh || posCh) && !bcTmr) bcTmr = setTimeout(() => { bcTmr = 0; sendBc(); }, evCh ? 260 : 1000 - (t - lastBc) + 10); return; }
+        lastBc = t; lastBcKey = ev; lastPosKey = pk; ch.send({ type: 'broadcast', event: 'st', payload: { k: me, d: last } }).catch(() => {}); };
+      const room = { presence: p => { last = p; track(); sendBc(); return Promise.resolve(); }, onPeers: (f, end) => { cb = f; onEnd = end; emit(); } };
+      let first = true; ch.subscribe((s, err) => { window.__rt = { status: s, at: Date.now(), err: err && String(err.message || err) }; if (s === 'SUBSCRIBED') { ready = true; if (last) { track(true); sendBc(true); } if (first) { first = false; resolve(room); } } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') { ready = false; console.warn('[realtime]', s, err || ''); if (first && s !== 'CLOSED') { first = false; reject(new Error(s)); } } });
+      setInterval(() => sendBc(), 2000);
+      const resume = () => { try { const rt = sb.realtime; if (rt && rt.isConnected && !rt.isConnected()) rt.connect(); } catch (e) {} sendBc(true); setTimeout(emit, 1500); };
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') resume(); }); addEventListener('pageshow', e => { if (e.persisted) resume(); }); addEventListener('online', resume);
       setInterval(() => { if (gone.size) emit(); }, 3000);
       addEventListener('pagehide', () => { try { ch.untrack(); sb.removeChannel(ch); } catch (e) {} }); } catch (e) { reject(e); } };
@@ -2265,7 +2280,7 @@ const camPos = new THREE.Vector3(OFFICE.x, 40, OFFICE.z + 40); let last = perfor
 const ecam = new THREE.PerspectiveCamera(40, 1, 0.5, 200);
 function animRig(r, moving, ph) { if (moving) { r.legs[0].rotation.x = Math.sin(ph) * 0.7; r.legs[1].rotation.x = -Math.sin(ph) * 0.7; r.arms[0].rotation.x = -Math.sin(ph) * 0.8; r.arms[1].rotation.x = Math.sin(ph) * 0.8; r.body.position.y = Math.abs(Math.sin(ph)) * 0.08; } else { r.legs.forEach(l => l.rotation.x *= 0.8); r.arms.forEach(a => a.rotation.x *= 0.8); r.body.position.y = Math.sin(ph * 0.25) * 0.02; } }
 function frame(now) {
-  qualTick(now, now - last); const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+  qualTick(now, now - last); const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; T += dt;
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) show('toast', false); }
   dlgTick(dt); netTick(dt);
   if (LIFE && LIFE.on) lifeTick(dt); else { lightTick(dt); tickerTick(dt); boatTick(dt); }
@@ -2786,7 +2801,7 @@ const CROWD = Array.from({ length: 18 }, (_, k) => { const look = { style: WSTY[
   const rig = makeChibi(look); rig.C.scale.multiplyScalar(0.98); const hubs = [STA[0], OFFICE, LANDS[1], LANDS[2], STA[2], MALL]; const h = hubs[k % hubs.length]; const p = freeAround(h.x, h.z, 18); rig.C.position.set(p.x, 0, p.z); return { rig, x: p.x, z: p.z, f: 0, tg: null, pause: Math.random() * 2, hub: h, sp: 5 + Math.random() * 2.5, cup: k % 3 === 0 }; });
 const CROWD_N = { commute: 3, am: 1, lunch: 4, pm: 1, eve: 2, night: 0 };
 function crowdTick(dt) { const n = CROWD_N[curPh().k] || 4; CROWD.forEach((c, k) => { const on = k < n && LIFE.on; c.rig.C.visible = on; if (!on) return; let mv = false;
-  if (!c.tg) { c.pause -= dt; if (c.pause <= 0) { const hubs = curPh().k === 'commute' ? [OFFICE, LANDS[1], LANDS[2], KRX] : curPh().k === 'lunch' ? M.slice(0, 10) : curPh().k === 'eve' ? [STA[0], STA[2], MALL, PIER] : [c.hub]; const h = hubs[(k + Math.floor(T / 20)) % hubs.length]; c.tg = freeAround(h.x, h.z, 12); } }
+  if (!c.tg) { c.pause -= dt; if (c.pause <= 0) { const hubs = curPh().k === 'commute' ? [OFFICE, LANDS[1], LANDS[2], KRX] : curPh().k === 'lunch' ? M.slice(0, 10) : curPh().k === 'eve' ? [STA[0], STA[2], MALL, PIER] : [c.hub]; const h = hubs[(((k + Math.floor(T / 20)) % hubs.length) + hubs.length) % hubs.length] || c.hub; if (h) c.tg = freeAround(h.x, h.z, 12); } }
   else { const dx = c.tg.x - c.x, dz = c.tg.z - c.z, d = Math.hypot(dx, dz); if (d < 0.5) { c.tg = null; c.pause = 1 + Math.random() * 3; } else { const s = Math.min(d, c.sp * dt); let nx = c.x + dx / d * s, nz = c.z + dz / d * s; [nx, nz] = dynPush(nx, nz, c); [nx, nz] = collide(nx, nz); if (Math.hypot(nx - c.x, nz - c.z) < s * 0.3) { c.tg = null; c.pause = 0.4; } c.x = nx; c.z = nz; c.f = Math.atan2(dx, dz); mv = true; } }
   c.rig.C.position.set(c.x, 0, c.z); c.rig.C.rotation.y = c.f; animRig(c.rig, mv, T * 10 + k); }); }
 
