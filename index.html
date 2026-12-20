@@ -299,7 +299,7 @@ body{color:var(--ink)}
 <h1><em>여의도로</em> 출근합니다</h1>
 <p class="tLead">지금 이 시각 그대로 흘러가는 여의도.<br>근처 직장인들과 마주치고 같이 밥 먹으며 이야기해요.</p>
 <div class="tFeat"><span>🍚 같이 점심</span><span>☕ 카페 웨이팅</span><span>⛴ 한강버스</span><span>💬 실시간 대화</span></div>
-<label class="nk"><span>닉네임</span><input id="nick" maxlength="10" autocomplete="off" aria-label="닉네임"></label>
+<label class="nk"><span>닉네임</span><input id="nick" maxlength="10" autocomplete="off" aria-label="닉네임" placeholder="닉네임을 입력해요"></label>
 <div class="nk ar"><span>근무지</span><div class="dd" id="areaDD"><button type="button" id="areaBtn" aria-haspopup="listbox" aria-expanded="false">어디 근처에서 일해요?</button><div id="areaList" role="listbox"></div></div></div>
 <div class="nk cg"><span>캐릭터</span><div class="seg" role="radiogroup" aria-label="캐릭터"><button type="button" role="radio" data-g="m">남성</button><button type="button" role="radio" data-g="f">여성</button></div></div>
 <div class="row"><button class="btn" id="bStart">여의도로 출근하기</button><button id="bStartOld" hidden></button></div>
@@ -1755,14 +1755,13 @@ $('mShop').onclick = () => { openM('shop'); renderShop(); }; $('shopX').onclick 
 const NET = { room: null, myPeer: null, others: new Map(), near: null };
 let myNick = '';
 try { myNick = localStorage.getItem('ydlunch_nick') || ''; } catch (e) {}
-if (!myNick) myNick = '김대리';
 $('nick').value = myNick;
 let myG = 'm'; try { myG = localStorage.getItem('yd_gender') || (SV.wear && SV.wear.g === 'f' ? 'f' : 'm'); } catch (e) {} if (myG !== 'f') myG = 'm';
 function applyAutoLook() { SV.wear = autoLook(myNick, myG); save(); try { dress(ME, SV.wear); } catch (e) {} if (typeof pushPresence === 'function') pushPresence(); }
 function renderGender() { document.querySelectorAll('.cg .seg button').forEach(b => { const on = b.dataset.g === myG; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); }); }
 document.querySelectorAll('.cg .seg button').forEach(b => b.onclick = () => { myG = b.dataset.g; try { localStorage.setItem('yd_gender', myG); } catch (e) {} renderGender(); applyAutoLook(); });
 renderGender();
-$('nick').addEventListener('input', () => { myNick = $('nick').value.trim().slice(0, 10) || '김대리'; try { localStorage.setItem('ydlunch_nick', myNick); } catch (e) {} applyAutoLook(); });
+$('nick').addEventListener('input', () => { myNick = $('nick').value.trim().slice(0, 10); $('nick').closest('.nk').classList.remove('need'); try { localStorage.setItem('ydlunch_nick', myNick); } catch (e) {} applyAutoLook(); });
 function cloneRig(R, into = scene) { const c = R.C.clone(true), a = [], b = []; R.C.traverse(o => a.push(o)); c.traverse(o => b.push(o)); const m = o => b[a.indexOf(o)]; const tank = R.tank.clone(), hairM = R.hairM && R.hairM.clone(), pantM = R.pantM && R.pantM.clone(); c.traverse(o => { if (o.material === R.tank) o.material = tank; else if (hairM && o.material === R.hairM) o.material = hairM; else if (pantM && o.material === R.pantM) o.material = pantM; }); const rig = { C: c, body: m(R.body), legs: R.legs.map(m), arms: R.arms.map(m), head: m(R.head), tank, hairM, pantM }; [rig.head, rig.body].forEach(p => p.children.filter(ch => ch.name === 'acc').forEach(ch => p.remove(ch))); c.visible = true; into.add(c); return rig; }
 const EMOTXT = { hi: '안녕하세요!', gm: '좋은 아침이에요 ☀️', fight: '오늘도 화이팅!', cof: '커피 한잔 하실래요? ☕', eat: '같이 밥 먹어요? 🍚', mat: '맛점하세요!', pmup: '오후도 힘내요!', bye: '칼퇴하세요!', din: '같이 저녁 먹어요? 🍚', chi: '같이 치맥 어때요? 🍗', otsu: '오늘도 수고하셨어요!' };
 const EMOSET = { commute: ['hi', 'gm', 'cof', 'fight'], am: ['hi', 'cof', 'eat', 'fight'], lunch: ['hi', 'eat', 'cof', 'mat'], pm: ['hi', 'cof', 'pmup', 'bye'], eve: ['hi', 'din', 'chi', 'otsu'], night: ['hi', 'chi', 'otsu', 'bye'] };
@@ -1788,10 +1787,12 @@ function sbRoom() { return new Promise((resolve, reject) => { if (!SB_URL || !SB
       ch.on('presence', { event: 'sync' }, emit);
       const send = () => { tmr = 0; if (!last || !ready) return; lastSent = Date.now(); ch.track({ d: last }).catch(() => {}); };
       const room = { presence: p => { last = p; if (tmr) return Promise.resolve(); const wait = Math.max(0, 180 - (Date.now() - lastSent)); tmr = setTimeout(send, wait); return Promise.resolve(); }, onPeers: (f, end) => { cb = f; onEnd = end; emit(); } };
-      ch.subscribe(s => { if (s === 'SUBSCRIBED') { ready = true; if (last) send(); resolve(room); } else if ((s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') && ready && onEnd) { onEnd(); } else if (!ready && (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT')) reject(new Error(s)); });
+      let first = true; ch.subscribe((s, err) => { window.__rt = { status: s, at: Date.now(), err: err && String(err.message || err) }; if (s === 'SUBSCRIBED') { ready = true; if (last) send(); if (first) { first = false; resolve(room); } } else if (s === 'CHANNEL_ERROR' || s === 'TIMED_OUT' || s === 'CLOSED') { ready = false; console.warn('[realtime]', s, err || ''); if (first && s !== 'CLOSED') { first = false; reject(new Error(s)); } } });
+      // 끊겼다 다시 붙거나 탭이 다시 보이면 내 상태를 다시 알리고, 20초마다 한 번씩 살아 있다고 알려요
+      setInterval(() => { if (ready && last && Date.now() - lastSent > 20000) send(); }, 5000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ready && last) send(); });
       addEventListener('pagehide', () => { try { ch.untrack(); sb.removeChannel(ch); } catch (e) {} }); } catch (e) { reject(e); } };
   if (window.supabase && window.supabase.createClient) return go(); const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'; s.onload = go; s.onerror = () => reject(new Error('supabase load failed')); document.head.appendChild(s); }); }
-(async () => { try { let room = null; try { room = await window.claude?.use?.('room'); } catch (e) {} if (!room && SB_URL && SB_KEY) room = await sbRoom(); if (!room) return; NET.room = room; room.onPeers(onPeers, () => { NET.room = null; }); pushPresence(); } catch (e) { console.warn('realtime off', e); } })();
+(async () => { try { let room = null; try { room = await window.claude?.use?.('room'); } catch (e) {} if (!room && SB_URL && SB_KEY) { for (let k = 0; k < 3 && !room; k++) { try { room = await sbRoom(); } catch (e) { console.warn('[realtime] retry', e); await new Promise(r => setTimeout(r, 2000 * (k + 1))); } } } if (!room) return; NET.room = room; room.onPeers(onPeers, () => { NET.room = null; }); pushPresence(); } catch (e) { console.warn('realtime off', e); } })();
 let lastPres = '', myEmote = null, myBub = null, myBubT = 0, presT = 0;
 function pushPresence() { if (!NET.room) return; const ss = INT && INT.seat >= 0 ? INT.seats[INT.seat] : null, px = ss ? ss.x : INT ? INT.x : pos.x, pz = ss ? ss.z : INT ? INT.z : pos.z; const pres = { n: myNick, p: [Math.round(px * 10) / 10, Math.round(pz * 10) / 10], f: Math.round((INT ? (INT.seat >= 0 ? INT.seats[INT.seat].f : INT.f) : face) * 100) / 100, s: st === 'eat' ? 'eat' : INT ? 'in' : 'walk', m: INT ? INT.q : EAT ? EAT.i : -1, se: INT ? INT.seat : -1, mn: INT && INT.seat >= 0 && MEAL.mn !== undefined ? MEAL.mn : -1, go: INQ ? INQ.q : -1, pa: PARTY ? PARTY.peer : '', ch: myChat, sit: st === 'sit' ? 1 : 0, ty: document.activeElement === $('chatIn') && $('chatIn').value.trim() ? 1 : 0, o: SV.wear, e: myEmote, c: LIFE && LIFE.co ? LIFE.co.n : '' }; const k = JSON.stringify(pres); if (k !== lastPres) { lastPres = k; NET.room.presence(pres).catch(() => {}); } }
 function netTick(dt) { { const n = NET.others.size + 1, el = $('onlN'); if (el && el.textContent !== String(n)) el.textContent = n; }
@@ -1850,7 +1851,7 @@ $('mmc').onclick = openMap; $('mMap').onclick = openMap; $('mapX').onclick = () 
 // ---- title ----
 function setTitle() { $('bStart').textContent = '여의도로 출근하기';  }
 setTitle();
-$('bStart').onclick = () => { au(); try { localStorage.setItem('yd_gender', myG); } catch (e) {} applyAutoLook(); SV.mis = null; SV.team = null; if (!LIFE.co) applyCompany(COS.find(x => x.id === 'yst')); startLife(); };
+$('bStart').onclick = () => { au(); myNick = $('nick').value.trim().slice(0, 10); if (!myNick) { const f = $('nick').closest('.nk'); f.classList.remove('need'); void f.offsetWidth; f.classList.add('need'); $('nick').focus(); toast('닉네임을 입력해 주세요', 1.6); return; } try { localStorage.setItem('ydlunch_nick', myNick); } catch (e) {} try { localStorage.setItem('yd_gender', myG); } catch (e) {} applyAutoLook(); SV.mis = null; SV.team = null; if (!LIFE.co) applyCompany(COS.find(x => x.id === 'yst')); startLife(); };
 $('bStartOld').onclick = () => { au(); show('title', false); if (SV.stage === 'done') { SV.day++; SV.stage = 'brief'; save(); } if (SV.stage === 'brief') startDay(); else { st = 'walk'; show('hud', true); show('mm', true); setRain(weather() === '비'); DONG.rig.C.visible = DONG.lb.visible = SV.day >= 3; if (!SV.mis || SV.mis.day !== SV.day) makeMissions(); else buildMisMarks(); carry(misList().some(m => m.k === 'deliver' && m.step === 1)); renderHud(); refreshSigns(); } };
 function useAct() { if (st === 'sit') { chiStand(); $('act').dataset.k = ''; return; } if (st === 'in' && INT) { inAct(); return; } if (st === 'ug' && UGS) { if (UGS.act === 'board') { boardTrain(); } else if (UGS.act === 'exit') ugExit(); else if (UGS.act === 'alight') alight(); return; } if (!nearT) return; au(); if (nearT.dismount) { nearT = null; $('ride').onclick(); return; } if (nearT.life) { const t2 = nearT; nearT = null; lifeAct(t2); return; } if (nearT.sta !== undefined && LIFE && LIFE.on) { const k = nearT.sta; nearT = null; enterSubway(k); return; } if (nearT.photo) { const m = nearT.photo; nearT = null; setRide(false); face = 0; flash(); setTimeout(() => talk([['me', pick(['찰칵! 잘 나왔다.', '여기 배경 진짜 예쁘다. 찰칵!', '단톡방에 올려야지. 찰칵!'])], [() => misDone(m)]]), 400); return; } if (nearT.rack) { setRide(true); SFX.ok(); toast('따릉이 출발!', 1); nearT = null; return; } if (nearT.sta !== undefined) { openSubway(nearT.sta); return; } talkNpc(nearT); }
 $('act').onclick = useAct;
@@ -2618,7 +2619,7 @@ INR.background = new THREE.Color(0xDCEEF8); INR.fog = new THREE.Fog(0xDCEEF8, 70
 function seatMark(add, s) { const m = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20), new THREE.MeshBasicMaterial({ color: 0x9CCB8A, transparent: true, opacity: 0.55, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(s.x, 0.02, s.z); INROOT.add(m); s.mk = m; }
 function lightBoardTex(q) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 300; const g = cv.getContext('2d'), col = '#' + pcol(q).toString(16).padStart(6, '0');
   g.fillStyle = '#FFF9EE'; g.fillRect(0, 0, 512, 300); g.fillStyle = col; g.fillRect(0, 0, 512, 64); g.fillStyle = '#FFFFFF'; g.font = '800 36px "Pretendard Variable",Pretendard,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q < 10 ? '오늘의 메뉴' : 'MENU', 256, 34);
-  g.textAlign = 'left'; menus(q).forEach((m, k) => { const y = 108 + k * 64; g.fillStyle = '#F1E6D4'; g.beginPath(); g.arc(64, y, 26, 0, 7); g.fill(); g.fillStyle = ['#E2A45A', '#D9785A', '#C9A06E', '#9CC07E'][k % 4]; g.beginPath(); g.arc(64, y, 18, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(58, y - 5, 5, 0, 7); g.fill(); g.fillStyle = '#4A3426'; g.font = '700 30px "Pretendard Variable",Pretendard,sans-serif'; g.textBaseline = 'middle'; g.fillText(m[0], 108, y); });
+  g.textAlign = 'left'; const ML = menus(q), n = ML.length, st = n > 1 ? Math.min(64, (266 - 104) / (n - 1)) : 64, sc = Math.min(1, st / 64); ML.forEach((m, k) => { const y = 104 + k * st; g.fillStyle = '#F1E6D4'; g.beginPath(); g.arc(64, y, 26 * sc, 0, 7); g.fill(); g.fillStyle = ['#E2A45A', '#D9785A', '#C9A06E', '#9CC07E'][k % 4]; g.beginPath(); g.arc(64, y, 18 * sc, 0, 7); g.fill(); g.fillStyle = '#FFFFFF'; g.beginPath(); g.arc(64 - 6 * sc, y - 5 * sc, 5 * sc, 0, 7); g.fill(); g.fillStyle = '#4A3426'; g.font = `700 ${Math.round(30 * Math.max(0.85, sc))}px "Pretendard Variable",Pretendard,sans-serif`; g.textBaseline = 'middle'; let t = m[0]; while (g.measureText(t).width > 380 && t.length > 2) t = t.slice(0, -1); g.fillText(t === m[0] ? t : t + '…', 108, y); }); // 메뉴 수에 맞춰 간격을 줄여 마지막 줄이 잘리지 않게
   g.strokeStyle = '#D9C8AE'; g.lineWidth = 10; g.strokeRect(5, 5, 502, 290); const t = new THREE.CanvasTexture(cv); return t; }
 function buildInterior(q) { while (INROOT.children.length) INROOT.remove(INROOT.children[0]); const st2 = rstyle(q), cafe = st2 === 'cafe', add = (geo, mat, x, y, z, sh = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = sh; m.receiveShadow = true; INROOT.add(m); return m; };
   const W = 26, D = 17, WH = 4.2, accent = pcol(q), soft = new THREE.Color(pcol(q)).lerp(new THREE.Color(0xF6EFE3), 0.55).getHex(), wallC = cafe ? IK.wallCafe : IK.wall;
@@ -2787,7 +2788,9 @@ const inDoor = () => INT && INT.z > 6.6 && Math.abs(INT.x) < 1.8;
 function inAct() { const I = INT; if (!I) return; if (I.act === 'up') return standUp(); if (/^spot\d/.test(I.act)) return mallDo(I.spots[+I.act.slice(4)].k); if (I.act === 'menu') return openOrder(); if (I.act === 'out') return leaveRestaurant(); if (I.act !== 'sit' || I.near < 0) return;
   const s = I.seats[I.near]; I.seat = I.near; s.taken = true; KIM.C.position.set(s.x, 0, s.z); KIM.C.rotation.y = s.f; sitPose(ME, true); show('act', false); SFX.pop();
   const mates = I.seats.map((x, k) => ({ x, k })).filter(o => o.k !== I.near && o.x.t === s.t && !o.x.taken).sort((a, b) => Math.hypot(a.x.x - s.x, a.x.z - s.z) - Math.hypot(b.x.x - s.x, b.x.z - s.z));
-  INC.forEach((c, k) => { const m = mates[k]; if (!m) return; m.x.taken = true; c.r.C.position.set(m.x.x, 0, m.x.z); c.r.C.rotation.y = m.x.f; sitPose(c.r, true); c.x = m.x.x; c.z = m.x.z; c.seated = true; });
+  // 같은 테이블 자리가 모자라면(2인석·창가 바) 바로 옆 테이블의 빈자리에 앉고, 그래도 없으면 내 쪽을 바라보고 서 있어요
+  const extra = I.seats.map((x, k) => ({ x, k })).filter(o => o.k !== I.near && o.x.t !== s.t && !o.x.taken && Math.hypot(o.x.x - s.x, o.x.z - s.z) < 7).sort((a, b) => Math.hypot(a.x.x - s.x, a.x.z - s.z) - Math.hypot(b.x.x - s.x, b.x.z - s.z)); const pool = [...mates, ...extra];
+  INC.forEach((c, k) => { const m = pool[k]; if (!m) { c.r.C.rotation.y = Math.atan2(s.x - c.x, s.z - c.z); c.f = c.r.C.rotation.y; return; } m.x.taken = true; c.r.C.position.set(m.x.x, 0, m.x.z); c.r.C.rotation.y = m.x.f; c.f = m.x.f; sitPose(c.r, true); c.x = m.x.x; c.z = m.x.z; c.seated = true; });
   if (I.st2 !== 'mall') setTimeout(() => openOrder(), 450); }
 function standUp() { const I = INT, s = I.seats[I.seat]; show('order', false); clearDine(); if (s) { s.taken = false; const k = s.up ? 1.15 : -0.9; I.x = s.x + Math.sin(s.f) * k; I.z = s.z + Math.cos(s.f) * k; if (blocked(I.x, I.z)) inRescue(); } I.seat = -1; I.act = ''; I.noSit = performance.now() + 1500; sitPose(ME, false); INC.forEach(c => { if (c.seated) { const cs = I.seats.find(x => Math.hypot(x.x - c.x, x.z - c.z) < 0.1); if (cs) cs.taken = false; } c.seated = false; sitPose(c.r, false); }); pushPresence(); }
 // 실내 카메라(공통): 조금 더 높은 사선 + 넓은 시야, 캐릭터를 부드럽게 따라가요. 공간 크기·종류별로 거리/각도 보정
@@ -3575,6 +3578,12 @@ body.chatfull #chatBar .cbx{padding:4px 4px 4px 14px!important}
 .nk.cg .seg button.on{background:var(--coral,#FF7050);border-color:var(--coral,#FF7050);color:#fff}
 .nk.cg .seg button:focus-visible{outline:2px solid var(--coral,#FF7050);outline-offset:2px}
 @media (max-width:600px){.nk.cg .seg button{min-height:34px;font-size:13px}}
+</style>
+
+<style id="r8Final">
+#nick::placeholder{color:#B5A796;font-weight:600}
+.nk.need{box-shadow:0 0 0 2px var(--coral,#FF7050)!important;animation:nkShake .35s}
+@keyframes nkShake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 </style>
 </body>
 </html>
