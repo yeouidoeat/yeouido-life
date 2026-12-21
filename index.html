@@ -2270,7 +2270,7 @@ const zoomBy = k => { camDist = Math.max(14, Math.min(85, camDist * k)); };
 const aim = e => { if (st === 'in' && INT) { if (INT.seat >= 0) return; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, inCam); if (ray.ray.intersectPlane(gp, hit)) INT.tg = { x: Math.max(-12.4, Math.min(12.4, hit.x)), z: Math.max(-7.6, Math.min(7.9, hit.z)) }; return; } if (st === 'ug' && UGS) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, ugCam); if (ray.ray.intersectPlane(gp, hit)) UGS.tg = { x: Math.max(-14, Math.min(22, hit.x)), z: Math.max(-2.6, Math.min(3.6, hit.z)) }; return; } if (st !== 'walk') return; ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, cam); if (ray.ray.intersectPlane(gp, hit) && inPoly(hit.x, hit.z, ISLAND)) { tgt = { x: hit.x, z: hit.z }; tapMark.position.x = hit.x; tapMark.position.z = hit.z; tapMark.material.opacity = 1; } };
 const cvEl = $('c');
 cvEl.addEventListener('contextmenu', e => e.preventDefault());
-cvEl.addEventListener('pointerdown', e => { au(); if (EAT && EAT.phase === 'play' && MG) { e.preventDefault(); mgTap(e.clientX, e.clientY); return; } ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); cvEl.setPointerCapture?.(e.pointerId);
+cvEl.addEventListener('pointerdown', e => { au(); if (EAT && EAT.phase === 'play' && MG) { e.preventDefault(); mgTap(e.clientX, e.clientY); return; } if (e.isPrimary && ptrs.size) { ptrs.clear(); pmode = null; } /* 전화·알림으로 손가락 떼는 신호를 못 받은 '유령 터치' 정리 */ ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cvEl.setPointerCapture(e.pointerId); } catch (er) { }
   if (st === 'talk') { $('dlg').click(); return; }
   if (ptrs.size >= 2) { pmode = 'gesture'; const [a, b] = [...ptrs.values()]; g0 = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; }
   else if (e.button === 2 || e.button === 1 || e.shiftKey) pmode = 'orbit';
@@ -2279,7 +2279,10 @@ cvEl.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if 
   if (pmode === 'move') aim(e); else if (pmode === 'orbit') orbit(dx, dy);
   else if (pmode === 'gesture' && ptrs.size >= 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2; zoomBy(g0.d / Math.max(1, d)); orbit(mx - g0.mx, my - g0.my); g0 = { d, mx, my }; } });
 const pup = e => { mgRelease(); ptrs.delete(e.pointerId); if (!ptrs.size) pmode = null; else if (pmode === 'gesture') pmode = 'none'; };
-cvEl.addEventListener('pointerup', pup); cvEl.addEventListener('pointercancel', pup);
+cvEl.addEventListener('pointerup', pup); cvEl.addEventListener('pointercancel', pup); cvEl.addEventListener('lostpointercapture', e => { if (ptrs.has(e.pointerId)) pup(e); });
+// 앱 전환·전화·화면 꺼짐에서 돌아오면 눌린 상태(터치·키)를 모두 풀어요 — 캐릭터가 안 움직이는 문제 방지
+function releaseInput() { ptrs.clear(); pmode = null; g0 = null; Object.keys(keys).forEach(k => keys[k] = 0); try { mgRelease(); } catch (e) { } try { FM.ptrs && FM.ptrs.clear(); } catch (e) { } }
+document.addEventListener('visibilitychange', releaseInput); addEventListener('blur', releaseInput); addEventListener('pagehide', releaseInput); addEventListener('pageshow', releaseInput);
 cvEl.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 function routeVia(t) {
   let best = null, bt = 2;
@@ -3603,7 +3606,7 @@ function drawFMap() { const cv = $('fmc'), g = cv.getContext('2d'), d = fmDpr(),
   { const x = X(pos.x), y = Z(pos.z); g.fillStyle = 'rgba(255,107,74,.18)'; g.beginPath(); g.arc(x, y, 26 * d, 0, Math.PI * 2); g.fill(); g.save(); g.translate(x, y); g.rotate(-face + Math.PI); g.fillStyle = '#FF6B4A'; g.strokeStyle = '#fff'; g.lineWidth = 3 * d; g.beginPath(); g.moveTo(0, -14 * d); g.lineTo(10 * d, 10 * d); g.lineTo(0, 4 * d); g.lineTo(-10 * d, 10 * d); g.closePath(); g.fill(); g.stroke(); g.restore(); } }
 const fmClamp = () => { FM.s = Math.max(fmFit(), Math.min(FM.W / 30, FM.s)); FM.cx = Math.max(BX.x0, Math.min(BX.x1, FM.cx)); FM.cz = Math.max(BX.z0, Math.min(BX.z1, FM.cz)); };
 function fmZoom(k, px, py) { const wx = FM.cx + (px - FM.W / 2) / FM.s, wz = FM.cz + (py - FM.H / 2) / FM.s; FM.s *= k; fmClamp(); FM.cx = wx - (px - FM.W / 2) / FM.s; FM.cz = wz - (py - FM.H / 2) / FM.s; fmClamp(); drawFMap(); }
-$('fmc').addEventListener('pointerdown', e => { $('fmc').setPointerCapture(e.pointerId); FM.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); FM.moved = 0; });
+$('fmc').addEventListener('pointerdown', e => { try { $('fmc').setPointerCapture(e.pointerId); } catch (er) { } FM.ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); FM.moved = 0; });
 $('fmc').addEventListener('pointermove', e => { const p = FM.ptrs.get(e.pointerId); if (!p) return; if (FM.ptrs.size === 1) { const dx = e.clientX - p.x, dy = e.clientY - p.y; FM.moved += Math.abs(dx) + Math.abs(dy); FM.cx -= dx / FM.s; FM.cz -= dy / FM.s; fmClamp(); }
   else if (FM.ptrs.size === 2) { const [a, b] = [...FM.ptrs.values()], d0 = Math.hypot(a.x - b.x, a.y - b.y); p.x = e.clientX; p.y = e.clientY; const [a2, b2] = [...FM.ptrs.values()], d1 = Math.hypot(a2.x - b2.x, a2.y - b2.y); FM.moved += 10; if (d0 > 0) { fmZoom(d1 / d0, (a2.x + b2.x) / 2 - FM.L, (a2.y + b2.y) / 2 - FM.T); return; } }
   p.x = e.clientX; p.y = e.clientY; drawFMap(); });
